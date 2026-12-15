@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  web-server:
+    build: .
+    image: nuyana/wishbox-app:latest
+    container_name: web_wishbox
+    ports:
+      - "8080:80"
+    depends_on:
+      - db-server
+    environment:
+      - DB_HOST=db-server
+      - DB_USER=user_wishbox
+      - DB_PASS=wish12345
+      - DB_NAME=db_wishbox
+    networks:
+      - wishbox-net
+
+  db-server:
+    image: mysql:8.0
+    container_name: db_wishbox
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootwish12345
+      MYSQL_DATABASE: db_wishbox
+      MYSQL_USER: user_wishbox
+      MYSQL_PASSWORD: wish12345
+    volumes:
+      - wishbox_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - wishbox-net
+
+volumes:
+  wishbox_data:
+
+networks:
+  wishbox-net:
+    driver: bridge
